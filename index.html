@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
+    <title>Rutina de Fran</title>
+    <style>
+        /* --- Fuentes y Body (Estética "Coqueta" / Elegante) --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            /* Paleta "Coqueta" Dark Mode */
+            --bg-color: #1a1a1e;       /* Negro carbón (fondo) */
+            --primary-bg: #2c2c30;   /* Gris oscuro (tarjetas) */
+            --border-color: rgba(224, 0, 122, 0.2); /* Borde rosa traslúcido */
+            --accent-pink: #e0007a;    /* Rosa/Magenta vibrante */
+            --accent-purple: #8e44ad;  /* Violeta */
+            --text-color: #f0f0f0;     /* Blanco suave */
+            --text-muted: #a0a0a0;     /* Gris claro (texto secundario) */
+            --font-main: 'Inter', -apple-system, sans-serif;
+        }
+        
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            overscroll-behavior: none;
+            line-height: 1.6;
+        }
+
+        /* --- PANTALLA DE LOGIN (NUEVO) --- */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        .login-box {
+            background: var(--primary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .login-box h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.5em;
+            color: var(--text-color);
+        }
+        .login-box h1 span {
+            color: var(--accent-pink);
+        }
+        .login-box p {
+            font-size: 0.95em;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+        .login-field {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .login-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .login-input {
+            font-family: var(--font-main);
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        #login-button {
+            font-family: var(--font-main);
+            border: none;
+            padding: 14px 20px;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: var(--accent-pink);
+            color: #fff;
+            margin-top: 10px;
+        }
+        #login-button:hover {
+            background-color: #ff1a94;
+        }
+        #error-message {
+            display: none;
+            color: #ff4d4d; /* Rojo error */
+            font-size: 0.9em;
+            margin-top: 15px;
+            margin-bottom: 0;
+        }
+        /* --- FIN PANTALLA DE LOGIN --- */
+
+
+        /* --- CONTENEDOR DE APP (MODIFICADO) --- */
+        #app-wrapper {
+            display: none; /* Oculto por defecto */
+        }
+        
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding-bottom: 20px;
+        }
+
+        header {
+            background: var(--primary-bg);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        header h1 span {
+            color: var(--accent-pink);
+            font-weight: 700;
+        }
+
+        /* --- Barra de Pestañas Deslizable --- */
+        .tabs-container {
+            display: flex;
+            justify-content: flex-start; /* Alineado a la izquierda */
+            flex-wrap: nowrap;
+            overflow-x: auto; /* Scroll horizontal */
+            background: var(--primary-bg);
+            position: sticky;
+            top: 69px; /* Ajustado a la altura del header */
+            z-index: 99;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-bottom: 1px solid var(--border-color);
+            -webkit-overflow-scrolling: touch;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+        .tabs-container { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .tab-link {
+            background-color: transparent;
+            border: none; outline: none; cursor: pointer;
+            padding: 14px 16px; 
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tab-link:hover { color: var(--accent-pink); }
+        .tab-link.active {
+            color: var(--accent-pink);
+            border-bottom: 3px solid var(--accent-pink);
+            background-color: rgba(224, 0, 122, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px 10px;
+            animation: fadeEffect 0.6s;
+        }
+        @keyframes fadeEffect {
+            from {opacity: 0; transform: translateY(10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+        
+        h2 {
+            font-size: 1.3em;
+            color: var(--accent-pink);
+            margin: 0 10px 20px 10px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        h2 .note-h2 {
+             font-size: 0.7em;
+             color: var(--text-muted);
+             font-style: italic;
+             display: block;
+             margin-top: 5px;
+             font-weight: 400;
+        }
+        h3 { 
+             font-size: 1.1em;
+             color: var(--accent-pink);
+             font-weight: 600;
+             margin-top: 25px;
+             margin-bottom: 10px;
+             border-bottom: 1px dashed var(--border-color);
+             padding-bottom: 5px;
+        }
+
+        /* --- Tarjetas Colapsables (RUTINA) --- */
+        .exercise-card {
+            background: var(--primary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin: 0 auto 15px auto;
+            width: 98%;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .exercise-card summary {
+            padding: 18px 20px;
+            font-weight: 700;
+            font-size: 1.0em; /* Un poco más pequeño para nombres largos */
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            list-style: none;
+            text-transform: uppercase;
+        }
+        .exercise-card summary::-webkit-details-marker { display: none; }
+        .icon {
+            font-weight: 700;
+            color: var(--accent-pink);
+            font-size: 1.4em;
+            transition: transform 0.2s ease;
+        }
+        .exercise-card[open] summary {
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent-pink);
+            background-color: rgba(224, 0, 122, 0.05);
+        }
+        .exercise-card[open] .icon {
+            transform: rotate(45deg);
+        }
+        
+        .exercise-details {
+            padding: 15px 20px 20px 20px;
+        }
+        .week-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(224, 0, 122, 0.15);
+        }
+        .week-row:last-child { border-bottom: none; }
+        .week-label { font-weight: 700; color: var(--text-color); font-size: 0.9em; }
+        .week-reps { font-weight: 400; color: var(--text-muted); text-align: right; font-size: 0.9em; }
+        .week-label.s4 { color: var(--accent-pink); font-weight: 700;}
+        .week-label.s5 { color: var(--accent-purple); font-style: italic; }
+        .week-reps.note { color: var(--accent-pink); font-style: italic; font-weight: 600; }
+        
+        .exercise-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* --- BOTÓN VER TÉCNICA (NUEVO) --- */
+        .modal-trigger {
+            font-family: var(--font-main);
+            background: transparent;
+            color: var(--accent-pink);
+            border: 2px solid var(--accent-pink);
+            padding: 10px 15px;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 20px; /* Espacio antes del tracker */
+        }
+        .modal-trigger:hover {
+            background: var(--accent-pink);
+            color: #fff;
+        }
+
+        .progress-tracker { }
+        .progress-tracker label {
+            font-size: 0.9em;
+            color: var(--text-color);
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .tracker-input {
+            font-family: var(--font-main);
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px;
+            width: 100%;
+            border-radius: 5px;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        .save-button, .delete-button {
+            font-family: var(--font-main);
+            border: none;
+            padding: 10px 15px;
+            flex-grow: 1;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .save-button {
+            background: var(--accent-pink);
+            color: #fff;
+        }
+        .delete-button {
+            background: transparent;
+            border: 2px solid var(--text-muted);
+            color: var(--text-muted);
+        }
+        .save-button:hover {
+            background: #ff1a94;
+        }
+        .delete-button:hover {
+            background: var(--text-muted);
+            color: var(--bg-color);
+        }
+        
+        /* --- Cajas de Info / Dieta / Finisher --- */
+        .info-box, .meal-plan, .finisher-box {
+            background: var(--primary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px auto 0 auto;
+            width: 98%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .info-box h3, .meal-plan h3, .finisher-box h3 {
+            margin-top: 0;
+            color: var(--accent-pink);
+            font-size: 1.2em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .info-box p, .meal-plan p, .finisher-box p {
+            font-size: 0.95em;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+        .info-box ul, .meal-plan ul, .finisher-box ul {
+            list-style-type: none; padding-left: 0; margin: 10px 0 0 0;
+        }
+        .info-box li, .meal-plan li, .finisher-box li {
+            padding: 10px 5px;
+            border-bottom: 1px dashed rgba(224, 0, 122, 0.15);
+            font-size: 0.95em;
+        }
+        .info-box li:last-child, .meal-plan li:last-child, .finisher-box li:last-child { border-bottom: none; }
+        
+        .finisher-box h3 {
+            color: var(--accent-purple);
+        }
+        .finisher-box {
+            border-color: var(--accent-purple);
+            background: linear-gradient(rgba(142, 68, 173, 0.05), rgba(142, 68, 173, 0.1));
+        }
+
+        .meal-plan li .meal-name {
+            font-weight: bold;
+            color: var(--text-color);
+            display: block;
+            margin-bottom: 5px;
+        }
+         .meal-plan li .meal-details {
+             font-size: 0.9em;
+             color: var(--text-muted);
+             margin-left: 10px;
+         }
+         .meal-plan li .meal-macros {
+             font-size: 0.8em;
+             color: var(--accent-pink);
+             font-weight: 600;
+             display: block;
+             margin-left: 10px;
+             margin-top: 5px;
+         }
+
+        .motivational-quote {
+            font-style: italic;
+            font-size: 1.1em;
+            color: var(--accent-pink);
+            text-align: center;
+            padding: 20px 10px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 25px;
+        }
+        
+        /* --- ESTILOS DEL CRONÓMETRO (MODIFICADOS) --- */
+        .stopwatch-container {
+            background: var(--primary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px auto 0 auto;
+            width: 98%;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        #stopwatch-display {
+            font-size: 4.5em; /* Más grande */
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 25px;
+            font-family: 'Inter', monospace;
+        }
+        .stopwatch-controls {
+            display: flex;
+            flex-direction: column; /* <-- CAMBIO: Apilados verticalmente */
+            gap: 15px;
+            width: 80%; /* <-- CAMBIO: Contenedor más angosto */
+            margin: 20px auto 0 auto; /* <-- CAMBIO: Centrado */
+        }
+        .stopwatch-button {
+            font-family: var(--font-main);
+            border: none;
+            padding: 14px 20px; /* <-- CAMBIO: Más padding */
+            width: 100%; /* <-- CAMBIO: Ancho completo */
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #startStopButton {
+            background-color: var(--accent-pink);
+            color: #fff;
+        }
+        #startStopButton.running {
+            background-color: var(--accent-purple);
+        }
+        #resetButton {
+            background-color: #4a4a4f; /* <-- CAMBIO: Gris sólido */
+            color: var(--text-color);
+            border: none; /* <-- CAMBIO: Sin borde */
+        }
+        #resetButton:hover {
+            background-color: #6a6a6f; /* <-- CAMBIO: Hover gris más claro */
+        }
+
+        /* --- ESTRUCTURA DEL MODAL (POP-UP) (NUEVO) --- */
+        .modal-overlay {
+            display: none; position: fixed; z-index: 1001;
+            left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; 
+            background-color: rgba(26, 26, 30, 0.9); /* --bg-color con 90% opacidad */
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-content {
+            position: relative; 
+            background-color: var(--primary-bg);
+            margin: 30% auto;
+            padding: 20px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px;
+            width: 90%; max-width: 500px;
+            box-shadow: 0 5px 25px rgba(224, 0, 122, 0.3); /* Sombra Rosa */
+            animation: slideIn 0.3s ease-out;
+        }
+        .modal-gif { 
+            width: 100%; 
+            height: auto; 
+            border-radius: 5px; 
+            background: #000; 
+        }
+        .close-button {
+            color: var(--text-muted); 
+            position: absolute; 
+            top: 10px; 
+            right: 20px;
+            font-size: 28px; 
+            font-weight: bold; 
+            cursor: pointer;
+        }
+        .close-button:hover, .close-button:focus { 
+            color: var(--accent-pink); /* Hover Rosa */
+            text-decoration: none; 
+        }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+        @keyframes slideIn { from {transform: translateY(-50px); opacity: 0;} to {{transform: translateY(0); opacity: 1;}} }
+        
+    </style>
+</head>
+<body onload="initApp()"> <!-- Modificado: ya no es loadAllWeights() -->
+
+    <!-- ===== PANTALLA DE LOGIN (NUEVO) ===== -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h1 id="login-title">Bienvenida</h1>
+            <p id="login-subtitle">Ingresá tus datos para ver la rutina.</p>
+            
+            <div class="login-field" id="username-field">
+                <label for="username-input">Usuario:</label>
+                <input type="text" id="username-input" class="login-input">
+            </div>
+            
+            <div class="login-field">
+                <label for="password-input">Contraseña:</label>
+                <input type="password" id="password-input" class="login-input" onkeydown="if(event.key === 'Enter') handleLogin()">
+            </div>
+
+            <button id="login-button" onclick="handleLogin()">INGRESAR</button>
+            <p id="error-message">Datos incorrectos. Volvé a intentar.</p>
+        </div>
+    </div>
+    
+    <!-- ===== MODAL DE GIF (NUEVO) ===== -->
+    <div id="gif-modal" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <img id="modal-gif-src" class="modal-gif" src="" alt="Técnica del Ejercicio">
+        </div>
+    </div>
+
+
+    <!-- ===== APP (OCULTA POR DEFECTO) ===== -->
+    <div id="app-wrapper">
+        <header>
+            <h1>Rutina de <span>Fran</span></h1>
+        </header>
+
+        <div class="tabs-container">
+            <!-- Pestañas de Navegación -->
+            <button class="tab-link active" onclick="openTab(event, 'INICIO')">INICIO</button>
+            <button class="tab-link" onclick="openTab(event, 'LUNES')">LUNES</button>
+            <button class="tab-link" onclick="openTab(event, 'MARTES')">MARTES</button>
+            <button class="tab-link" onclick="openTab(event, 'MIERC')">MIÉRC.</button>
+            <button class="tab-link" onclick="openTab(event, 'JUEVES')">JUEVES</button>
+            <button class="tab-link" onclick="openTab(event, 'VIERNES')">VIERNES</button>
+            <button class="tab-link" onclick="openTab(event, 'DIETA')">DIETA</button>
+            <button class="tab-link" onclick="openTab(event, 'CRONO')">CRONO.</button>
+        </div>
+
+        <main class="container">
+            
+        <!-- ===== PESTAÑA INICIO (OBJETIVOS) ===== -->
+        <div id="INICIO" class="tab-content" style="display:block;">
+            <h2>// BIENVENIDA Y OBJETIVOS</h2>
+            
+            <div class="info-box">
+                <h3>Tus Objetivos</h3>
+                <ul>
+                    <li>Bajar de peso y perder grasa corporal.</li>
+                    <li>Modelar el cuerpo, con énfasis en la zona inferior.</li>
+                    <li>Crear un hábito de entrenamiento a largo plazo.</li>
+                </ul>
+            </div>
+            
+            <div class="info-box">
+                <h3>¿Cómo usar la Rutina?</h3>
+                <p>Esta es una "Rutina Inteligente" de 5 semanas. La clave es la <strong>sobrecarga progresiva</strong>.</p>
+                <ul>
+                    <li><strong>Semana 1 (RIR 3-4):</strong> Concéntrate en la técnica. Deja 3-4 repeticiones en reserva.</li>
+                    <li><strong>Semana 2 (RIR 2):</strong> Sube el peso de la Semana 1. Deja 2 repeticiones en reserva.</li>
+                    <li><strong>Semana 3 (RIR 1):</strong> Sube el peso de la Semana 2. Deja 1 repetición en reserva.</li>
+                    <li><strong>Semana 4 (RIR 0 - AL FALLO):</strong> ¡Intenta llegar al fallo muscular (RIR 0) con buena técnica!</li>
+                    <li><strong>Semana 5 (Descarga):</strong> Baja el peso (aprox. 40% del S4) y haz repeticiones fluidas. VITAL para recuperarte.</li>
+                </ul>
+                <p>Después de la Semana 5, vuelve a empezar el ciclo en Semana 1, ¡pero intentando levantar más peso que antes! Así es como la rutina te puede durar meses.</p>
+            </div>
+            
+            <div class="info-box">
+                <h3>Sobre la Dieta y el Cardio</h3>
+                <p>Tu objetivo es <strong>perder grasa</strong>, por lo tanto, necesitas estar en un <strong>déficit calórico</strong>.</p>
+                <p>La pestaña "DIETA" tiene ejemplos, pero la clave es:
+                <br>1. Comer suficiente proteína (pollo, pescado, huevos, tofu) para mantener el músculo.
+                <br>2. Controlar las porciones de carbohidratos (arroz, pasta, papa) y grasas (palta, frutos secos, aceite).
+                <br>3. ¡El cardio al final de la rutina es CLAVE para quemar esas calorías extra!</p>
+            </div>
+
+            <div class="motivational-quote">
+                "Siguiendo esta rutina vas a ver una gran mejora en vos misma, y eso es lo que cuenta el dia de mañana. Esta app es solo para vos. Con cariño Bauti"
+            </div>
+        </div>
+
+        <!-- ===== PESTAÑA LUNES ===== -->
+        <div id="LUNES" class="tab-content">
+             <h2>// LUNES: PIERNAS <span class="note-h2">(Enfoque Cuádriceps, Gemelos y Glúteos)</span></h2>
+            
+             <details class="exercise-card">
+                <summary>SENTADILLA JACA (HACK SQUAT) BUSCANDO UNA SENTADILLA PROFUNDA Y UNA SUBIDA RAPIDA<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8-6-6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO MUSCULAR</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES (PESO LIGERO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://www.thingys.com.ar/gymapps/tutorial/hack_new.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes1-input">LOG PESO (Máquina):</label>
+                            <input type="text" id="lunes1-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes1')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes1')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+             <details class="exercise-card">
+                <summary>ESTOCADAS CON MANCUERNAS (BUSCANDO PROFUNDIDAD)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 4 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 6 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 8 REPES C/L (CUESTE EN SUBIR)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X 6-8 REPES (PESO LIVIANO)</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 6-8 (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://media.tenor.com/sZ7VwZ6jrbcAAAAM/gym.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes2-input">LOG PESO (Mancuerna c/u):</label>
+                            <input type="text" id="lunes2-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes2')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes2')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ELEVACION DE TALONES SENTADO (MAQUINA) AGUANTANDO 2 SEG ARRIBA<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X 12-15 REPES (AGUANTAR)</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/26661301-Lever-Seated-Calf-Raise-plate-loaded-VERSION-2_Calves_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes3-input">LOG PESO (Máquina):</label>
+                            <input type="text" id="lunes3-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes3')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes3')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>EXTENSION DE RODILLA (MÁQUINA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6-8 REPES (AGUANTAR 5 SEG)</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES (AGUANTAR 5 SEG)</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12 REPES (AGUANTAR 5 SEG)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO (AGUANTANDO)</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12-15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://i.pinimg.com/originals/2f/88/8a/2f888a80d3e49f5e31ee372116437540.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes4-input">LOG PESO (Máquina):</label>
+                            <input type="text" id="lunes4-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes4')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes4')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>PESO MUERTO EN JACA SQUAT ESPALDA RECTA Y GLUTEO APRETADO, BUSCO UNA SUBIDA RAPIDA Y UNA BAJADA LENTA<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TÉCNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 10 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRhOQDiwfJNKoimOTUHHHROuhR3eS0bqk6jg&s')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes5-input">LOG PESO (Máquina):</label>
+                            <input type="text" id="lunes5-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes5')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes5')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>PATADA DE GLUTEO (BUSCO AMPLITUD Y ESTIRAMIENTO DEL GLUTEO)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES C/L (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://www.thingys.com.ar/gymapps/tutorial/gluteos_polea2.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes6-input">LOG PESO (Polea/Máquina):</label>
+                            <input type="text" id="lunes6-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes6')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes6')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>PRENSA A 45° BUSCO UNA BUENA PROFUNDIDAD Y EMPUJE RAPIDO, NO EXCEDERSE CON EL PESO <span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES (AUMENTANDO PESO)</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES (AUMENTANDO PESO)</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO (PESO LIVIANO)</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 X 15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://media.tenor.com/xJh_-w_SxckAAAAM/leg-press.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="lunes7-input">LOG PESO (Máquina):</label>
+                            <input type="text" id="lunes7-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('lunes7')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('lunes7')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <div class="finisher-box"> 
+                <h3>// FINISHER: CIRCUITO ABS (2 RONDAS)</h3>
+                <p>2 rondas sin descanso entre ejercicios. 60 seg de descanso entre rondas.</p>
+                <ul>
+                    <li><strong> CRUNCH (LLEVANDO LAS RODILLAS AL PECHO )</strong></li>
+                    <button class="modal-trigger" onclick="openModal('https://www.okchicas.com/wp-content/uploads/2016/01/Rutina-de-20-minutos-para-un-abdomen-duro-3.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                    <li><strong> TIJERAS LATERALES (SENTADO EN BANCO) </strong></li>
+                    <button class="modal-trigger" onclick="openModal('https://greatist.com/sites/default/files/styles/article_main/public/LOWER-ABS_SCISSORS.gif?itok=djpmbk6N')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                    <li><strong> PLANCHA FRONTAL (AGUANTANDO 30SEGUNDOS) </strong></li>
+                    <button class="modal-trigger" onclick="openModal('https://www.murciaclubdetenis.es/wp-content/uploads/2020/03/plancha.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                </ul>
+            </div>
+            <div class="finisher-box"> 
+                <h3>// FINISHER: CARDIO</h3>
+                <ul>
+                    <li><strong>CARDIO:</strong> 10-15 MINUTOS EN CINTA O BICICLETA</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ===== PESTAÑA MARTES ===== -->
+        <div id="MARTES" class="tab-content">
+             <h2>// MARTES: TORSO SUPERIOR <span class="note-h2">(Énfasis en Tracción/Espalda)</span></h2>
+
+            <details class="exercise-card">
+                <summary>REMO EN BARRA T <span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES (PESO CONTROLADO)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12-15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!--
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/13491301-Lever-Reverse-T-Bar-Row_Back_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="martes1-input">LOG PESO (Barra):</label>
+                            <input type="text" id="martes1-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('martes1')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('martes1')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>JALON AL PECHO (AGARRE PRONO) (ENFASIS EN SENTIR DORSALES)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12 REPES (PESO CONTROLADO)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://vitruve.fit/wp-content/uploads/2021/11/vitruvs.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="martes2-input">LOG PESO (Polea):</label>
+                            <input type="text" id="martes2-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('martes2')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('martes2')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>REMO SENTADO (AGARRE CERRADO)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPETICIONES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/26611301-Cable-Seated-Row-with-V-bar_Back_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="martes3-input">LOG PESO (Polea):</label>
+                            <input type="text" id="martes3-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('martes3')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('martes3')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>REMO A UNA MANO (MANCUERNA) (BUSCO BUENA PROFUNDIDAD Y CONTRAER ARRIBA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES C/L (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/02921301-Dumbbell-Bent-over-Row_back_Back_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="martes4-input">LOG PESO (Mancuerna):</label>
+                            <input type="text" id="martes4-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('martes4')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('martes4')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>PRESS DE BANCO PLANO (MANCUERNA) (BUSCO AMPLITUD EN EL PECHO)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 10-15 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/03/02891301-Dumbbell-Bench-Press_Chest_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="martes5-input">LOG PESO (Mancuerna c/u):</label>
+                            <input type="text" id="martes5-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('martes5')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('martes5')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>CURL CONCENTRADO (MANCUERNA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/02971301-Dumbbell-Concentration-Curl_Upper-Arms_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="martes6-input">LOG PESO (Mancuerna):</label>
+                            <input type="text" id="martes6-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('martes6')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('martes6')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>FLEXION MILITAR DE RODILLAS<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">1 SERIES X LO QUE PUEDAS HACER</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">1 SERIES X LO QUE PUEDAS HACER</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">1 SERIES X LO QUE PUEDAS HACER (CUESTE SUBIR)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X LO QUE PUEDAS HACER</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X LO QUE PUEDAS HACER</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://i.makeagif.com/media/11-19-2019/GKikiY.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking de Peso Corporal)</p>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- ===== PESTAÑA MIÉRCOLES ===== -->
+        <div id="MIERC" class="tab-content">
+             <h2>// MIÉRCOLES: FEMORALES Y GLUTEOS</h2>
+
+            <details class="exercise-card">
+                <summary>PESO MUERTO RUMANO (MANCUERNA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12-15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/14591301-Dumbbell-Romanian-Deadlift_Hips_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="mierc1-input">LOG PESO (Mancuernas):</label>
+                            <input type="text" id="mierc1-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('mierc1')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('mierc1')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>HIP THRUST (BARRA RECTA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 12 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12-15 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://newlife.com.cy/wp-content/uploads/2019/11/22161301-Barbell-Hip-Thrust-female_Hips_360.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="mierc2-input">LOG PESO (Barra):</label>
+                            <input type="text" id="mierc2-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('mierc2')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('mierc2')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>PUENTE DE GLUTEO A UNA PIERNA<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 12 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 15 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES C/L</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://static.wixstatic.com/media/c94d75_c328423bcf6d4d228df7873a3e03be21~mv2.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking de Peso Corporal)</p>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ABDUCCION EN POLEA<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 6-8 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 6-10 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 10 REPES C/L</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/30481301-Cable-hip-abduction-version-2-male_Hips_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="mierc4-input">LOG PESO (Polea):</label>
+                            <input type="text" id="mierc4-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('mierc4')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('mierc4')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>APERTURA DE CADERA (CON PESO) (AUMENTAR EL PESO A MEDIDA QUE PASE LAS SEMANAS) <span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 10 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 12 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12-15 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO MUSCULAR</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES C/L </span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://i.makeagif.com/media/8-28-2015/2A0b2x.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="mierc5-input">LOG PESO (Mancuerna/Disco):</label>
+                            <input type="text" id="mierc5-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('mierc5')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('mierc5')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ABDUCCION DE CADERA SENTADO (BANDAS)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiWCt7bdyhPckkSVcIXcHuW7y16gvLMkm92Q&s')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking con Bandas de Resistencia)</p>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>PLANCHA FRONTAL Y ABS CORTITOS<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <p style="color: var(--text-muted); font-size: 0.9em;">Repetir 3 veces el circuito:</p>
+                    <div class="week-row"><span class="week-label">S1</span><span class="week-reps">30 SEG DE PLANCHA Y 12 ABDOMINALES</span></div>
+                    <div class="week-row"><span class="week-label">S2</span><span class="week-reps">30 SEG DE PLANCHA Y 12 ABDOMINALES</span></div>
+                    <div class="week-row"><span class="week-label">S3</span><span class="week-reps">40 SEG Y 15 REPES DE ABDOMINALES</span></div>
+                    <div class="week-row"><span class="week-label">S4</span><span class="week-reps">AGUANTAR PLANCHA Y 15 REPES DE ABDOMINALES</span></div>
+                    <div class="week-row"><span class="week-label">S5</span><span class="week-reps">50 SEG DE PLANCHA Y 15 REPES DE ABDOMINALES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://www.murciaclubdetenis.es/wp-content/uploads/2020/03/plancha.gif')">
+                            [ VISUALIZAR TÉCNICA PLANCHA ]
+                            <button class="modal-trigger" onclick="openModal('https://i.pinimg.com/originals/9b/6e/8a/9b6e8a390c44730869427660a45f3a02.gif')">
+                            [ VISUALIZAR TÉCNICA ABDOMINALES CORTITOS ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Trabajo de Core)</p>
+                    </div>
+                </div>
+            </details>
+
+            <div class="finisher-box"> 
+                <h3>// FINISHER: CIRCUITO ABS (2 VUELTAS)</h3>
+                <p>2 vueltas. 60 seg de descanso entre vueltas.</p>
+                <ul>
+                    <li><strong>CRUNCH (LLEVANDO LAS RODILLAS AL PECHO)</strong></li> 
+                    <li><strong>TIJERAS LATERALES (SENTADO EN BANCO)</strong></li>
+                </ul>
+            </div>
+            <div class="finisher-box"> 
+                <h3>// FINISHER: CARDIO</h3>
+                <ul>
+                    <li><strong>CARDIO:</strong> 10-15 MINUTOS EN CINTA O BICICLETA</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ===== PESTAÑA JUEVES ===== -->
+        <div id="JUEVES" class="tab-content">
+             <h2>// JUEVES: HOMBROS Y TRACCION</h2>
+
+            <details class="exercise-card">
+                <summary>REMO ALTO (AGARRE CERRADO EN V)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 10 REPES (PESO CONTROLADO)</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES (PESO CONTROLADO)</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12-15 REPES (PESO CONTROLADO)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPETICIONES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/26161301-Cable-Lateral-Pulldown-with-V-bar_Back_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="jueves1-input">LOG PESO (Polea):</label>
+                            <input type="text" id="jueves1-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('jueves1')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('jueves1')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>PRESS DE HOMBROS SENTADO<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPETICIONES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://media.tenor.com/T_vqvD5qG-YAAAAM/shoulder-press-seated-shoulder-press.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="jueves2-input">LOG PESO (Mancuernas):</label>
+                            <input type="text" id="jueves2-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('jueves2')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('jueves2')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>APERTURAS DECLINADAS (MANCUERNA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6-8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 6-8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO MUSCULAR</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/03/03021301-Dumbbell-Decline-Fly_Chest_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="jueves3-input">LOG PESO (Mancuerna c/u):</label>
+                            <input type="text" id="jueves3-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('jueves3')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('jueves3')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>EXTENSION DE TRICEPS (POLEA EN V)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12-15 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES (LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2021/04/02411301-Cable-Triceps-Pushdown-V-bar-attachment_Upper-Arms_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="jueves4-input">LOG PESO (Polea):</label>
+                            <input type="text" id="jueves4-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('jueves4')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('jueves4')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ELEVACIONES LATERALES SENTADO<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO MUSCULAR</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 10 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://www.entrenador.fit/wp-content/uploads/Elevaciones-laterales-de-hombros.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="jueves5-input">LOG PESO (Mancuerna c/u):</label>
+                            <input type="text" id="jueves5-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('jueves5')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('jueves5')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ELEVACION DE CADERAS (ABDOMEN)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 12 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 15 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2024/05/04841301-Hip-Raise-bent-knee_waist_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking de Peso Corporal)</p>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>CRUNCH RUSO (A MEDIDA QUE PUEDAS, AGREGARLE PESO) <span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 11 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 13 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 13 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://cdn.shopify.com/s/files/1/0618/9462/3460/files/giphy_3.gif?v=1744279919')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking de Peso Corporal)</p>
+                    </div>
+                </div>
+            </details>
+        </div>
+        
+        <!-- ===== PESTAÑA VIERNES ===== -->
+        <div id="VIERNES" class="tab-content">
+             <h2>// VIERNES: ENFOQUE GLUTEOS Y CORE</h2>
+
+            <details class="exercise-card">
+                <summary>HIP THRUST (BARRA RECTA)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 10 REPES + 10 SEG ARRIBA</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 12 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 12-15 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 12 REPES + 8 SEG ARRIBA</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://newlife.com.cy/wp-content/uploads/2019/11/22161301-Barbell-Hip-Thrust-female_Hips_360.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="viernes1-input">LOG PESO (Barra):</label>
+                            <input type="text" id="viernes1-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('viernes1')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('viernes1')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>PATADA DE GLUTEO<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 10 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 10-12 REPES C/L</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 15 REPES (PESO LIVIANO)</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://www.thingys.com.ar/gymapps/tutorial/gluteos_polea2.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="viernes2-input">LOG PESO (Polea/Máquina):</label>
+                            <input type="text" id="viernes2-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('viernes2')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('viernes2')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ABDUCCION DE CADERA SENTADO (BANDAS)<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO MUSCULAR</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X LAS REPES QUE QUIERAS</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://cdn.shopify.com/s/files/1/0269/5551/3900/files/Band-Seated-Hip-Abduction_600x600.png?v=1656404992')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking con Bandas de Resistencia)</p>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>PLANCHA FRONTAL Y LATERALES CON ROTACION DE TRONCO<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 25 SEG</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 30SEG</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 45SEG (O MAS)</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X POR ENCIMA DE 1 MIN</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">3 SERIES X 20SEG</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://www.murciaclubdetenis.es/wp-content/uploads/2020/03/plancha.gif')">
+                            [ VISUALIZAR TÉCNICA PLANCHA]
+                            <button class="modal-trigger" onclick="openModal('https://i.makeagif.com/media/4-17-2021/elPXfF.gif')">
+                            [ VISUALIZAR TÉCNICA PLANCHA LATERAL CON ROTACION ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking de Tiempo)</p>
+                    </div>
+                </div>
+            </details>
+
+            <details class="exercise-card">
+                <summary>CRUNCH CON PESO<span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIE X 6 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIE X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIE X 8-10 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIE X FALLO TECNICO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIE X 10 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://i.pinimg.com/originals/ed/b7/5d/edb75d2a4c333016c265245b9fb74b48.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                        <div class="progress-tracker">
+                            <label for="viernes5-input">LOG PESO (Disco/Mancuerna):</label>
+                            <input type="text" id="viernes5-input" class="tracker-input" placeholder="Tu último peso...">
+                            <div class="button-group">
+                                <button class="save-button" onclick="saveWeight('viernes5')">[ GUARDAR ]</button>
+                                <button class="delete-button" onclick="deleteWeight('viernes5')">[ BORRAR ]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            
+            <details class="exercise-card">
+                <summary>ELEVACION DE RODILLAS TUMBADO SOBRE EL BANCO (EN CASO DE NO PODER CON PIERNAS ESTIRADAS, PIERNAS FLEXIONADAS) <span class="icon">[+]</span></summary>
+                <div class="exercise-details">
+                    <div class="week-row"><span class="week-label">S1 (RIR 3-4)</span><span class="week-reps">3 SERIES X 8 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S2 (RIR 2)</span><span class="week-reps">3 SERIES X 11 REPES</span></div>
+                    <div class="week-row"><span class="week-label">S3 (RIR 1)</span><span class="week-reps">3 SERIES X 13 REPES</span></div>
+                    <div class="week-row"><span class="week-label s4">S4 (AL FALLO)</span><span class="week-reps note">2 SERIES X FALLO</span></div>
+                    <div class="week-row"><span class="week-label s5">S5 (Descarga)</span><span class="week-reps">2 SERIES X 13 REPES</span></div>
+                    <div class="exercise-footer">
+                        <!-- 
+                          NOTA PARA VOS, BRO: 
+                          AQUÍ ES DONDE AGREGÁS EL LINK AL GIF.
+                          Pegá el link donde dice "AQUI_VA_EL_LINK_DEL_GIF.gif"
+                        -->
+                        <button class="modal-trigger" onclick="openModal('https://fitcron.com/wp-content/uploads/2024/05/05701301-Leg-Pull-In-Flat-Bench_waist_720.gif')">
+                            [ VISUALIZAR TÉCNICA ]
+                        </button>
+                         <p style="text-align: center; color: var(--text-muted); font-size: 0.9em; margin: 0;">(Tracking de Peso Corporal)</p>
+                    </div>
+                </div>
+            </details>
+
+            <div class="finisher-box"> 
+                <h3>// FINISHER: CARDIO</h3>
+                <ul>
+                    <li><strong>CARDIO:</strong> 10-15 MINUTOS EN CINTA O BICICLETA</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- ===== PESTAÑA DIETA ===== -->
+        <div id="DIETA" class="tab-content">
+            <h2>// EJEMPLO DE DIETA (Déficit)</h2>
+            <p style="color: var(--text-muted); text-align: center; margin: -10px 10px 20px 10px; font-size: 0.9em;">
+                Esto es solo un <strong>EJEMPLO</strong>. La clave esta en no mantener esta dieta al pie de la letra. Pero si de vez en cuando en agregarle algo de esto que te dejo a continuacion a tus platos de comida diario 
+            </p>
+
+            <div class="meal-plan">
+                <h3>Desayuno</h3>
+                <ul>
+                    <li>
+                        <span class="meal-name">Opción 1: Omelette y Avena (El huevo es una de las mejores fuentes de proteina)</span>
+                        <span class="meal-details">- 2-3 huevos enteros + 2 claras</span>
+                        <span class="meal-details">- 40g de avena con agua o leche descremada</span>
+                        <span class="meal-details">- 1/2 taza de frutos rojos o en todo caso una fruta</span>
+                    </li>
+                    <li>
+                        <span class="meal-name">Opción 2: Tostadas y Yogur</span>
+                        <span class="meal-details">- 2 tostadas de pan integral</span>
+                        <span class="meal-details">- 1/2 palta (aguacate)</span>
+                        <span class="meal-details">- 1 porción de yogur (sin azúcar)</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="meal-plan">
+                <h3>Almuerzo</h3>
+                <ul>
+                    <li>
+                        <span class="meal-name">Opción 1: Pollo y Arroz</span>
+                        <span class="meal-details">- 150g de pechuga de pollo a la plancha</span>
+                        <span class="meal-details">- 1 taza de arroz cocido</span>
+                        <span class="meal-details">- Ensalada grande (lechuga, tomate, pepino) con 1 cda. de aceite de oliva/mejor si puede ser manteca</span>
+                    </li>
+                    <li>
+                        <span class="meal-name">Opción 2: Pescado y Papa</span>
+                        <span class="meal-details">- 180g de merluza (u otro pescado blanco)</span>
+                        <span class="meal-details">- 1 papa mediana/grande (al horno o hervida)</span>
+                        <span class="meal-details">- 1 lata de atun </span>
+                        
+                    </li>
+                </ul>
+            </div>
+
+            <div class="meal-plan">
+                <h3>Merienda (Pre-Entreno)</h3>
+                <ul>
+                    <li>
+                        <span class="meal-name">Opción 1: Rápida</span>
+                        <span class="meal-details">- 1 banana</span>
+                        <span class="meal-details">- 30g de frutos secos (almendras, nueces)</span>
+                    </li>
+                    <li>
+                        <span class="meal-name">Opción 2: Batido</span>
+                        <span class="meal-details">- 1 batido de banana (o cualquier otra fruta) con leche o en su preferencia agua</span>
+                        <span class="meal-details">- 1/2 taza de avena</span>
+                        <span class="meal-details">- 1 cda. de mantequilla de maní + una rodaja de pan integral</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="meal-plan">
+                <h3>Cena</h3>
+                <ul>
+                    <li>
+                        <span class="meal-name">Opción 1: Carne y Vegetales</span>
+                        <span class="meal-details">- 150g de carne magra (lomo, cuadril)</span>
+                        <span class="meal-details">- Ensalada grande (similar al almuerzo)</span>
+                        <span class="meal-details">- 1/2 batata (camote) al horno</span>
+                    </li>
+                    <li>
+                        <span class="meal-name">Opción 2: Ligera</span>
+                        <span class="meal-details">- 1 lata de atún (al natural)</span>
+                        <span class="meal-details">- Ensalada completa con huevo duro, tomate, choclo y hojas verdes.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- ===== PESTAÑA CRONÓMETRO ===== -->
+        <div id="CRONO" class="tab-content">
+            <h2>// CRONÓMETRO DE DESCANSO</h2>
+            <p style="color: var(--text-muted); text-align: center; margin: -10px 10px 20px 10px; font-size: 0.9em;">
+                Úsalo para medir tus descansos.
+                <br><strong>60-90 segundos</strong> en ejercicios de aislamiento.
+                <br><strong>2-3 minutos</strong> en ejercicios compuestos (Sentadilla, Hip Thrust, Remo).
+            </p>
+            
+            <div class="stopwatch-container">
+                <div id="stopwatch-display">00:00</div> 
+                <div class="stopwatch-controls">
+                <button id="startStopButton" class="stopwatch-button" onclick="startStopwatch()">INICIAR</button>
+                <button id="resetButton" class="stopwatch-button" onclick="resetStopwatch()">RESETEAR</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+          // CAMBIÁ ESTOS VALORES
+        const USUARIO_FIJO = 'Fran'; 
+        const PASS_FIJO = '48298813';
+        // -------------------------
+
+        const USER_KEY = 'franApp_v3_savedUser';
+        let savedUsername = '';
+
+        function initApp() {
+            // Esta función se llama desde el <body> onload
+            const savedUser = localStorage.getItem(USER_KEY);
+            
+            if (savedUser) {
+                // Si ya tenemos un usuario guardado
+                savedUsername = savedUser;
+                document.getElementById('username-field').style.display = 'none'; // Ocultar campo usuario
+                document.getElementById('login-title').innerHTML = '¡Hola, <span>' + savedUser + '</span>!';
+                document.getElementById('login-subtitle').textContent = 'Ingresá tu contraseña para continuar.';
+            } else {
+                // Es la primera vez, mostrar todo
+                document.getElementById('login-screen').style.display = 'flex';
+            }
+        }
+
+        function handleLogin() {
+            const userInput = document.getElementById('username-input').value;
+            const passInput = document.getElementById('password-input').value;
+            const errorMsg = document.getElementById('error-message');
+
+            let user = savedUsername ? savedUsername : userInput; // Usar usuario guardado o el nuevo
+
+            if (user.toLowerCase() === USUARIO_FIJO.toLowerCase() && passInput === PASS_FIJO) {
+                // ¡Login correcto!
+                if (!savedUsername) {
+                    // Si era la primera vez, guardar el usuario
+                    localStorage.setItem(USER_KEY, user);
+                }
+                showApp();
+            } else {
+                // Error
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function showApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-wrapper').style.display = 'block';
+            loadAllWeights(); // Cargar los pesos guardados
+            document.getElementsByClassName("tab-link")[0].click(); // Abrir pestaña INICIO
+        }
+        // --- FIN LÓGICA DE LOGIN ---
+                // --- LÓGICA DE LAS PESTAÑAS ---
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            
+            // Ocultar todo el contenido de las pestañas
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            
+            // Quitar la clase "active" de todos los botones
+            tablinks = document.getElementsByClassName("tab-link");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            
+            // Mostrar la pestaña seleccionada y marcar el botón como "active"
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+
+            // Scroll al inicio de la página (útil en móviles)
+            window.scrollTo(0, 0);
+        }
+        
+        // Seteo inicial para mostrar la primera pestaña
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementsByClassName("tab-link")[0].click();
+        });
+
+        // --- LÓGICA DE GUARDADO DE PESO (LocalStorage) ---
+        const prefix = 'franApp_v3_'; // Prefijo actualizado para evitar conflictos
+
+        function saveWeight(id) {
+            const input = document.getElementById(id + '-input');
+            const value = input.value;
+            if (value) {
+                localStorage.setItem(prefix + id, value);
+                input.style.backgroundColor = 'rgba(224, 0, 122, 0.1)'; // Feedback visual
+                input.style.borderColor = 'var(--accent-pink)';
+            }
+        }
+
+        function deleteWeight(id) {
+            const input = document.getElementById(id + '-input');
+            localStorage.removeItem(prefix + id);
+            input.value = '';
+            input.style.backgroundColor = 'var(--bg-color)';
+            input.style.borderColor = 'var(--border-color)';
+        }
+
+        function loadAllWeights() {
+            const inputs = document.querySelectorAll('.tracker-input');
+            inputs.forEach(input => {
+                const id = input.id.replace('-input', '');
+                const savedValue = localStorage.getItem(prefix + id);
+                if (savedValue) {
+                    input.value = savedValue;
+                    input.style.borderColor = 'var(--accent-pink)';
+                }
+            });
+        }
+        
+        // --- LÓGICA DEL CRONÓMETRO ---
+        let stopwatchInterval;
+        let stopwatchSeconds = 0;
+        let isStopwatchRunning = false;
+        const display = document.getElementById('stopwatch-display');
+        const startStopButton = document.getElementById('startStopButton');
+
+        function updateStopwatch() {
+            stopwatchSeconds++;
+            let mins = Math.floor(stopwatchSeconds / 60);
+            let secs = stopwatchSeconds % 60;
+            
+            display.textContent = 
+                (mins < 10 ? '0' : '') + mins + ':' + 
+                (secs < 10 ? '0' : '') + secs;
+        }
+
+        function startStopwatch() {
+            if (isStopwatchRunning) {
+                clearInterval(stopwatchInterval);
+                startStopButton.textContent = 'INICIAR';
+                startStopButton.classList.remove('running');
+                isStopwatchRunning = false;
+            } else {
+                stopwatchInterval = setInterval(updateStopwatch, 1000);
+                startStopButton.textContent = 'PAUSAR';
+                startStopButton.classList.add('running');
+                isStopwatchRunning = true;
+            }
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchSeconds = 0;
+            display.textContent = '00:00';
+            startStopButton.textContent = 'INICIAR';
+            startStopButton.classList.remove('running');
+            isStopwatchRunning = false;
+        }
+
+        // --- LÓGICA DEL MODAL (POP-UP) AÑADIDA ---
+        const modal = document.getElementById('gif-modal');
+        const modalGif = document.getElementById('modal-gif-src');
+
+        function openModal(gifUrl) {
+            // Si el link es el placeholder, no hace nada (o muestra un aviso)
+            if (gifUrl === 'AQUI_VA_EL_LINK_DEL_GIF.gif') {
+                // Opcional: avisar que falta el link. Por ahora no hace nada.
+                console.log("No hay GIF asignado a este botón.");
+                return; 
+            }
+            modalGif.src = gifUrl;
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+            modalGif.src = ''; // Detiene la carga del GIF
+        }
+
+    </script>
+</body>
+</html>
